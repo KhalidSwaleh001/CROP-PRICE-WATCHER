@@ -33,9 +33,48 @@ body {
     font-size: 0.9rem;
     padding: 0.5em 0.75em;
     border-radius: 0.375rem;
+    display: inline-block;
 }
 
 .alert-success-bg { background-color: #d1e7dd; color: #0f5132; }
 .alert-danger-bg { background-color: #f8d7da; color: #842029; }
 .alert-warning-bg { background-color: #fff3cd; color: #664d03; }
 .alert-info-bg { background-color: #cff4fc; color: #055160; }
+
+/* --- SKELETON LOADER ANIMATION --- */
+.skeleton {
+    background: #e0e0e0;
+    background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    border-radius: 4px;
+}
+
+@keyframes skeleton-loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-text {
+    height: 16px;
+    width: 80%;
+    margin-bottom: 4px;
+}
+
+.skeleton-text-short {
+    height: 16px;
+    width: 40%;
+    margin-bottom: 4px;
+}
+
+.skeleton-row td {
+    padding: 16px 8px !important;
+    vertical-align: middle;
+}
+
+/* --- CHART CONTAINER --- */
+.chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}

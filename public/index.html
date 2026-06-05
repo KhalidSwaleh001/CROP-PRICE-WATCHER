@@ -4,46 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crop-Price Watcher | Agent-Based Pricing</title>
-    <!-- Bootstrap 5 CSS -->
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-light">
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
+    <nav class="navbar navbar-dark bg-success mb-4">
         <div class="container">
             <a class="navbar-brand fw-bold" href="#">
                 <i class="bi bi-bar-chart-line-fill me-2"></i>Crop-Price Watcher
             </a>
-            <span class="navbar-text text-white">
-                <i class="bi bi-robot me-1"></i> Scout Agent Active
-           0</span>
+            <span class="badge bg-warning text-dark"><i class="bi bi-robot me-1"></i> Scout Agent Active</span>
         </div>
     </nav>
 
-    <div class="container mt-5">
-        <!-- Header Section -->
+    <div class="container">
         <div class="row mb-4">
-            <div class="col-md-8">
-                <h2 class="fw-bold text-dark">Live Market Dashboard</h2>
+            <div class="col-12">
+                <h2 class="fw-bold">Live Market Dashboard</h2>
                 <p class="text-muted">Real-time crop prices analyzed by our Scout Agent for optimal decision-making.</p>
             </div>
-            <div class="col-md-4 text-end">
-                <button class="btn btn-outline-success" onclick="fetchPrices()">
-                    <i class="bi bi-arrow-clockwise"></i> Refresh Data
+        </div>
+
+        <!-- Controls: Search, Timestamp, Refresh -->
+        <div class="row mb-3 align-items-center">
+            <div class="col-md-6 d-flex align-items-center gap-2 mb-2 mb-md-0">
+                <div class="input-group" style="max-width: 300px;">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search crops (e.g., Maize)...">
+                </div>
+                <span id="lastUpdated" class="text-muted small ms-2">Last updated: Never</span>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <button id="refreshBtn" class="btn btn-outline-success">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
                 </button>
             </div>
         </div>
 
-        <!-- Price Table -->
-        <div class="card shadow-sm border-0 mb-5">
+        <!-- Data Table -->
+        <div class="card shadow-sm mb-4">
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="bg-success text-white">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
                             <tr>
                                 <th class="ps-4">Crop</th>
                                 <th>Current Price</th>
@@ -53,43 +62,49 @@
                             </tr>
                         </thead>
                         <tbody id="priceTableBody">
-                            <!-- Data injected via JS -->
-                            <tr><td colspan="5" class="text-center py-4">Loading market data...</td></tr>
+                            <!-- Skeleton Loader (Shown by default) -->
+                            <tr class="skeleton-row"><td><div class="skeleton skeleton-text"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text"></div></td></tr>
+                            <tr class="skeleton-row"><td><div class="skeleton skeleton-text"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text"></div></td></tr>
+                            <tr class="skeleton-row"><td><div class="skeleton skeleton-text"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text-short"></div></td><td><div class="skeleton skeleton-text"></div></td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <!-- Email Report Section -->
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card shadow-sm border-0 bg-white">
-                    <div class="card-body text-center p-4">
-                        <h4 class="fw-bold mb-3"><i class="bi bi-envelope-paper-heart text-success me-2"></i>Get Your Market Report</h4>
-                        <p class="text-muted mb-4">Enter your email below to receive a detailed Scout Agent analysis and price report directly to your inbox.</p>
-                        
-                        <form id="emailForm" class="row g-3 justify-content-center">
-                            <div class="col-md-6">
-                                <input type="email" class="form-control form-control-lg" id="farmerEmail" placeholder="farmer@example.com" required>
-                            </div>
-                            <div class="col-md-4">
-                                <button type="submit" class="btn btn-success btn-lg w-100" id="sendBtn">
-                                    <span id="btnText">Send Report</span>
-                                    <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
-                                </button>
-                            </div>
-                        </form>
-                        <div id="emailStatus" class="mt-3 fw-bold"></div>
-                    </div>
+        <!-- Chart.js Container -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">
+                <i class="bi bi-graph-up me-2"></i>Price Comparison (Current vs Average)
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
                 </div>
- “>
+            </div>
+        </div>
+
+        <!-- Email Report Section -->
+        <div class="card shadow-sm bg-success text-white">
+            <div class="card-body text-center p-4">
+                <h4 class="fw-bold mb-3">Get Your Market Report</h4>
+                <p class="mb-3">Enter your email below to receive a detailed Scout Agent analysis and price report directly to your inbox.</p>
+                <form id="emailForm" class="row justify-content-center g-2">
+                    <div class="col-md-5">
+                        <input type="email" id="farmerEmail" class="form-control form-control-lg" placeholder="farmer@example.com" required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" id="sendBtn" class="btn btn-light btn-lg w-100 fw-bold text-success">
+                            <span id="btnText">Send Report</span>
+                            <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </form>
+                <div id="emailStatus" class="mt-3 fw-bold"></div>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
